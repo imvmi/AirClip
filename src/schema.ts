@@ -2,15 +2,9 @@
 // 语句直接取自 migrations/，并写入 Wrangler 的 d1_migrations 记录表，
 // 因此之后仍可用 `wrangler d1 migrations apply` 继续执行新迁移，二者互不重复。
 import m0001 from '../migrations/0001_initial.sql';
-import m0002 from '../migrations/0002_shortcut_tokens.sql';
-import m0003 from '../migrations/0003_cleanup_throttle.sql';
-import m0004 from '../migrations/0004_reliability_thumbnails.sql';
 
 export const MIGRATIONS: [string, string][] = [
   ['0001_initial.sql', m0001],
-  ['0002_shortcut_tokens.sql', m0002],
-  ['0003_cleanup_throttle.sql', m0003],
-  ['0004_reliability_thumbnails.sql', m0004],
 ];
 
 let ready: Promise<void> | undefined;

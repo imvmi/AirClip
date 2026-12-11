@@ -439,7 +439,7 @@ export default {
     const pathname = new URL(request.url).pathname;
     const isAPI = pathname.startsWith('/api/');
     try {
-      // A new/old installation may not yet be controlled by the share-aware SW.
+      // A share can arrive before the share-aware SW controls the page (or after it was cleared).
       // Never ingest an unauthenticated cross-origin share on the server.
       if (pathname === '/share-target') return secure(new Response(null, { status: 303,
         headers: { Location: '/share?error=unavailable', 'Cache-Control': 'no-store' } }), false);
