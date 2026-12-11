@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "clip",
+  "name": "airclip",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
   "preview_urls": false,
@@ -12,10 +12,10 @@
   },
   "d1_databases": [{
     "binding": "DB",
-    "database_name": "clip",
+    "database_name": "airclip",
     "migrations_dir": "migrations"
   }],
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "clip-files" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "airclip" }],
   "triggers": { "crons": [] },
   "observability": { "enabled": false }
 }

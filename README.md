@@ -41,7 +41,7 @@ npm run build   # Wrangler 打包验证，不发布
 
 ## 部署到自己的 Cloudflare
 
-D1、R2 免费额度与 Workers 免费套餐独立，R2 是否启用以及支付资料要求取决于账户状态。以下方式任选其一，部署时都会在你的账户里自动创建 D1 数据库 `clip` 和 R2 存储桶 `clip-files`，Worker 第一次处理请求时自动建表，不需要手动执行 SQL。
+D1、R2 免费额度与 Workers 免费套餐独立，R2 是否启用以及支付资料要求取决于账户状态。以下方式任选其一，部署时都会在你的账户里自动创建 D1 数据库 `airclip` 和 R2 存储桶 `airclip`，Worker 第一次处理请求时自动建表，不需要手动执行 SQL。
 
 ### 一键部署
 
@@ -53,7 +53,7 @@ D1、R2 免费额度与 Workers 免费套餐独立，R2 是否启用以及支付
 
 1. Fork 本仓库到自己的 GitHub 账号。
 2. 进入 [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)，选择导入 Git 仓库（Continue with GitHub），选中你 Fork 的仓库。
-3. 项目名称填 `clip`（需与 `wrangler.jsonc` 中的 `name` 一致）；构建命令留空，部署命令填 `npm run deploy`。
+3. 项目名称填 `airclip`（需与 `wrangler.jsonc` 中的 `name` 一致）；构建命令留空，部署命令填 `npm run deploy`。
 4. 部署完成后，到该 Worker 的“设置 → 变量和机密”添加类型为 **Secret（密钥）** 的 `PASSWORD`，值为你的空间密码，保存后打开生成的 Workers 域名登录。配置中启用了 `keep_vars`，之后自动重新部署不会覆盖控制台里添加的变量。
 5. 之后向 Fork 的仓库推送代码，Cloudflare 会自动重新构建部署。
 
@@ -70,7 +70,7 @@ npm run deploy
 建议为 R2 桶添加 8 天生命周期规则作为兜底，长期无人访问时也能回收文件本体（长于应用最长 7 天有效期，不影响正常访问）：
 
 ```bash
-npx wrangler r2 bucket lifecycle add clip-files clip-orphan-cleanup clips/ --expire-days 8
+npx wrangler r2 bucket lifecycle add airclip airclip-orphan-cleanup clips/ --expire-days 8
 ```
 
 不要对 R2 开启 `r2.dev` 公共访问或公开自定义域名，所有文件下载都应经过 Worker 的会话验证。
