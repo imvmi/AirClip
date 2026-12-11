@@ -281,7 +281,7 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
   .filter-tabs { width: 100%; margin-bottom: 16px; }
   .filter-tabs button { flex: 1; min-width: 0; min-height: 44px; font-size: 14px; padding: 7px 10px; }
   .clip-card { padding: 14px 14px 4px; border-radius: 12px; }
-  .card-meta .device-tag { max-width: 76px; }
+  .card-meta .device-tag, .card-meta .device-sep { display: none; } /* Keep meta and actions on one row. */
   .card-action .action-label { display: none; }
   .card-action.open-link { display: none; } /* The link in the text is already tappable. */
   .clip-text { font-size: 15px; }
@@ -305,7 +305,6 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
   .composer { padding: 15px; }
   .login-view { padding-left: 16px; padding-right: 16px; }
   .login-box { padding: 26px 20px; }
-  .card-meta .device-tag { max-width: 56px; }
   .ttl-options span { padding: 4px 6px; }
   select { font-size: 16px; padding-left: 4px; padding-right: 4px; }
   .send-button { min-width: 86px; padding-left: 14px; padding-right: 14px; }
@@ -377,8 +376,6 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 .shared-image img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 10px; }
 .shared-gone { padding: 64px 0; text-align: center; color: var(--muted); }
 .card-action.shared { color: var(--accent); }
-.share-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 11px; white-space: nowrap; }
-.share-tag:hover { background: var(--accent-ring); }
 .share-link-input { width: 100%; min-height: 44px; margin: 14px 0 20px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--fill); font-size: 13px; }
 button.expiry { min-height: 24px; padding: 0 4px; margin: 0 -4px; border: 0; border-radius: 6px; background: none; color: inherit; font-size: inherit; }
 button.expiry:hover { background: var(--hover); color: var(--ink); }

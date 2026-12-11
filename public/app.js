@@ -200,14 +200,10 @@ function card(item) {
   const time = element('time', 'created-time', age(item.created_at));
   time.dateTime = new Date(item.created_at * 1000).toISOString(); time.title = new Date(item.created_at * 1000).toLocaleString('zh-CN');
   meta.append(typeIcon, element('span', 'sr-only', KIND_LABEL[item.kind]), time,
-    element('span', 'meta-sep', '·'), element('span', 'device-tag', item.device || '我的设备'),
+    element('span', 'meta-sep device-sep', '·'), element('span', 'device-tag', item.device || '我的设备'),
     element('span', 'meta-sep', '·'));
   const expiryButton = element('button', 'expiry', expiry(item.expires_at)); expiryButton.type = 'button'; expiryButton.title = '修改保留时间';
   expiryButton.addEventListener('click', () => { expiryTarget = item.id; $('#expiry-dialog').showModal(); }); meta.append(expiryButton);
-  if (item.shared) {
-    const tag = element('button', 'share-tag', '已分享'); tag.type = 'button'; tag.title = '查看或取消分享';
-    tag.addEventListener('click', () => openShareDialog(item)); meta.append(tag);
-  }
   const actions = element('div', 'card-actions');
   if (item.kind === 'text') {
     const url = singleUrl(item.text);
@@ -218,7 +214,8 @@ function card(item) {
     }
     actions.append(action('复制', '复制文字', event => copyText(item, event.currentTarget), '', 'copy'));
   } else actions.append(downloadLink(item));
-  actions.append(action('分享', item.shared ? '再次复制分享链接' : '复制分享链接', () => shareItem(item), item.shared ? 'shared' : '', 'link'));
+  actions.append(action(item.shared ? '已分享' : '分享', item.shared ? '已分享：复制链接或取消分享' : '复制分享链接',
+    () => item.shared ? openShareDialog(item) : shareItem(item), item.shared ? 'shared' : '', 'link'));
   actions.append(action('', '删除这条内容', () => { deleteTarget = item.id; $('#delete-dialog').showModal(); }, 'delete', 'trash'));
   bottom.append(meta, actions); node.append(bottom); return node;
 }
