@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "拾间 · 私人剪贴板",
+  "name": "拾间",
   "short_name": "拾间",
   "description": "在自己的设备之间，轻松传递文字、图片和文件。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f7f4",
-  "theme_color": "#f6f7f4",
+  "background_color": "#f5f4f2",
+  "theme_color": "#f5f4f2",
   "share_target": {
     "action": "/share-target",
     "method": "POST",

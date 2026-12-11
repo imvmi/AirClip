@@ -7,12 +7,12 @@
   let pendingPrompt = null;
   let installed = false;
 
-  // Keep the main toolbar compact: the signed-in entry lives with device settings.
+  // Keep the main toolbar compact: the signed-in entry lives in the settings dialog.
   const entry = document.createElement('button');
   entry.type = 'button';
-  entry.className = 'text-button install-entry';
+  entry.className = 'settings-link';
   entry.dataset.install = '';
-  entry.textContent = '添加到桌面 ↗';
+  entry.textContent = '添加到桌面';
   entry.hidden = true;
   document.querySelector('.settings-content').append(entry);
   const entries = document.querySelectorAll('[data-install]');

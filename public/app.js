@@ -277,7 +277,6 @@ async function refresh(force = false) {
     const state = await api('/api/state');
     if (session !== generation || !authenticated) return;
     $('#storage-label').textContent = `${sizeLabel(state.bytes)} / 1 GB`;
-    $('#storage-detail').textContent = `有效文件 ${sizeLabel(state.active_bytes || 0)} · 待回收 ${sizeLabel(state.reclaimable_bytes || 0)} · 上传预留 ${sizeLabel(state.uploading_bytes || 0)}`;
     $('#storage-bar').value = state.bytes; $('#item-count').textContent = state.count;
     const changed = state.version !== version;
     if (force || changed) {
@@ -309,6 +308,13 @@ $('#refresh').addEventListener('click', async () => {
   await refresh(true); $('#refresh').disabled = false;
 });
 $('#load-more').addEventListener('click', () => loadFeed(true).catch(error => toast(error.message)));
+$('#open-settings').addEventListener('click', () => $('#settings-dialog').showModal());
+$('#close-settings').addEventListener('click', () => $('#settings-dialog').close());
+for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', event => {
+  if (event.target !== dialog) return;
+  const box = dialog.getBoundingClientRect(); // Clicks on the dialog's own padding land here too.
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+});
 $('#close-preview').addEventListener('click', () => $('#preview-dialog').close());
 $('#preview-dialog').addEventListener('close', () => $('#preview-image').removeAttribute('src'));
 $('#cancel-delete').addEventListener('click', () => $('#delete-dialog').close());
@@ -322,7 +328,9 @@ $('#confirm-delete').addEventListener('click', async () => {
 
 function updateTextCount() {
   const bytes = new TextEncoder().encode($('#text-input').value).length;
-  $('#text-count').textContent = bytes ? `${sizeLabel(bytes)} / 64 KB` : '文字与链接 · 64 KB';
+  // Only surface the size limit when it starts to matter.
+  $('#text-count').textContent = bytes > MAX_TEXT / 2 ? `${sizeLabel(bytes)} / 64 KB` : '';
+  $('.compose-meta').hidden = !$('#text-count').textContent;
 }
 const composer = $('#drop-zone');
 const mobileLayout = () => globalThis.matchMedia?.('(max-width: 720px)').matches ?? false;
