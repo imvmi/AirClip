@@ -2,7 +2,7 @@
 .iphone-guide .page-intro h1 { margin-top: 12px; }
 .guide-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 26px; margin-bottom: 20px; }
 .guide-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.step-number { display: grid; place-items: center; background: #edf2e8; color: var(--green); width: 28px; height: 28px; border-radius: 9px; flex: none; }
+.step-number { display: grid; place-items: center; background: var(--fill-2); color: var(--green); width: 28px; height: 28px; border-radius: 9px; flex: none; }
 .guide-card p, .guide-steps { font-size: 13px; line-height: 1.9; }
 .guide-steps { padding-left: 22px; margin: 0; }
 .guide-steps li + li { margin-top: 14px; }
@@ -14,15 +14,15 @@
 .token-create-row { display: flex; gap: 10px; }
 .token-create-row .button { flex: none; }
 #iphone-login .button, #copy-token { margin-top: 12px; }
-.new-token { padding: 18px; background: #f2f6ed; border-radius: 10px; margin-top: 20px; }
+.new-token { padding: 18px; background: var(--fill); border-radius: 10px; margin-top: 20px; }
 .new-token p { font-size: 12px; margin-top: 12px; }
 .new-token .text-button { flex: none; }
 .token-list { margin-top: 20px; }
 .token-row { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line); padding: 12px 0; }
 .token-row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .token-row strong { font-size: 13px; font-weight: 500; }
-.token-row small { display: block; font-size: 11px; color: var(--muted); }
-.token-row button { flex: none; color: #a5503d; }
+.token-row small { display: block; font-size: 12px; color: var(--muted); }
+.token-row button { flex: none; color: var(--danger); }
 #iphone-status { font-size: 12px; margin-top: 10px; }
 .endpoint-box { margin-top: 20px; }
 .endpoint-box input { font-size: 13px; font-family: monospace; }

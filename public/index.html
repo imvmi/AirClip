@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f4">
+  <meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="拾间">
@@ -39,16 +41,16 @@
   <div id="app-view" hidden>
     <header class="topbar"><div class="topbar-inner">
       <a class="brand" href="/"><span class="brand-mark">拾</span><span>拾间</span><span class="brand-caption">私人剪贴板</span></a>
-      <div class="header-right"><div class="sync-label" id="sync-status" role="status"><span class="dot"></span><span>正在连接</span></div><button class="text-button" id="logout">退出</button></div>
+      <div class="header-right"><button class="sync-label" id="refresh" type="button" title="立即刷新" aria-label="同步状态，点按立即刷新"><span class="dot" aria-hidden="true"></span><span id="sync-status" role="status">正在连接</span><svg class="icon sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3l1 3M4 12l1 3a8 8 0 0 0 13 3"/></svg></button><button class="text-button" id="logout">退出</button></div>
     </div></header>
     <main class="workspace">
-      <div class="page-intro"><h1>随手放下，随处拾起。</h1><p class="muted">一个空间，连接你的所有设备。</p></div>
+      <h1 class="sr-only">拾间 · 私人剪贴板</h1>
       <div class="workspace-grid">
         <aside class="compose-column">
-          <section class="composer" id="drop-zone" aria-label="发送内容">
-            <div class="section-heading"><h2>发送内容</h2><a class="mobile-jump" href="#feed-heading">查看内容 ↓</a></div>
+          <section class="composer collapsed" id="drop-zone" aria-label="发送内容">
+            <div class="section-heading"><h2>发送内容</h2></div>
             <form id="send-form">
-              <label class="sr-only" for="text-input">要发送的文字</label><textarea id="text-input" placeholder="写点什么，或粘贴文字、截图…" maxlength="65536"></textarea>
+              <label class="sr-only" for="text-input">要发送的文字</label><div class="compose-input"><textarea id="text-input" rows="1" placeholder="写点什么，或粘贴文字、截图…" maxlength="65536"></textarea><label class="attach-mini" for="file-input" aria-label="添加图片或文件" title="添加图片或文件"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg></label></div>
               <div class="compose-meta"><span id="text-count">文字与链接 · 64 KB</span><kbd>⌘ / Ctrl + Enter</kbd></div>
               <label class="upload-zone" for="file-input">
                 <svg class="icon upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 12 4-4 4 4M12 8v10M5 16H4a3 3 0 0 1-.5-5.96A6 6 0 0 1 15 6a4 4 0 0 1 5 7.8"/></svg>
@@ -56,15 +58,15 @@
                 <input id="file-input" type="file" multiple class="sr-only">
               </label>
               <div class="pending-files" id="pending-files" aria-live="polite"></div>
-              <div class="compose-toolbar"><div class="send-options"><label class="sr-only" for="ttl">保留时间</label><select id="ttl"><option value="3600">保留 1 小时</option><option value="86400" selected>保留 24 小时</option><option value="604800">保留 7 天</option></select></div><button class="button primary send-button" id="send-button" type="submit"><span>发送</span><span aria-hidden="true">↑</span></button></div>
+              <div class="compose-toolbar"><fieldset class="ttl-options" id="ttl"><legend class="sr-only">保留时间</legend><label><input type="radio" name="ttl" value="3600"><span>1 小时</span></label><label><input type="radio" name="ttl" value="86400" checked><span>24 小时</span></label><label><input type="radio" name="ttl" value="604800"><span>7 天</span></label></fieldset><button class="button primary send-button" id="send-button" type="submit"><span>发送</span><span aria-hidden="true">↑</span></button></div>
               <div class="upload-progress" id="upload-progress" hidden><progress id="progress-bar" max="100" value="0"></progress><span id="progress-label"></span></div>
               <p class="form-error" id="send-error" role="alert"></p>
             </form>
           </section>
-          <details class="space-info"><summary><span>空间与设备</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><div class="info-row"><h3>文件容量</h3><span id="storage-label">0 B / 1 GB</span></div><progress id="storage-bar" max="1073741824" value="0" aria-label="文件容量使用情况"></progress><p id="storage-detail">过期内容自动清理。</p><div class="device-setting"><label for="device-name">这台设备</label><input id="device-name" maxlength="40" placeholder="给设备起个名字" aria-label="这台设备的名字"></div><div class="share-help"><a href="/share">待发送分享 →</a><a href="/iphone">iPhone 快捷指令 →</a><p>Android 安装后可从系统分享；iPhone / iPad 可使用快捷指令。</p></div></div></details>
+          <details class="space-info"><summary><span>空间与设备</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><div class="info-row"><h3>文件容量</h3><span id="storage-label">0 B / 1 GB</span></div><progress id="storage-bar" max="1073741824" value="0" aria-label="文件容量使用情况"></progress><p id="storage-detail">过期内容自动清理。</p><div class="device-setting"><label for="device-name">这台设备的名字</label><input id="device-name" maxlength="40" placeholder="给设备起个名字"><small>会显示在从这台设备发出的内容上。</small></div><div class="share-help"><a href="/share">待发送分享 →</a><a href="/iphone">iPhone 快捷指令 →</a><p>Android 安装后可从系统分享；iPhone / iPad 可使用快捷指令。</p></div></div></details>
         </aside>
         <section class="feed-column" aria-labelledby="feed-heading">
-          <div class="feed-header"><div class="feed-title"><h2 id="feed-heading" tabindex="-1">最近内容</h2><span class="count-badge" id="item-count">0</span></div><button id="refresh" class="refresh-button" type="button" aria-label="刷新内容"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3l1 3M4 12l1 3a8 8 0 0 0 13 3"/></svg><span>刷新</span></button></div>
+          <div class="feed-header"><div class="feed-title"><h2 id="feed-heading" tabindex="-1">最近内容</h2><span class="count-badge" id="item-count">0</span></div></div>
           <div class="filter-tabs" role="group" aria-label="按内容类型筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="text" aria-pressed="false">文字</button><button data-filter="image" aria-pressed="false">图片</button><button data-filter="file" aria-pressed="false">文件</button></div>
           <div id="feed-error" class="feed-error" role="alert" hidden></div>
           <div class="empty-state" id="empty-state" hidden><div class="empty-art" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 2h6v5H9zM8 12h8M8 16h5"/></svg></div><h3>还没有内容</h3><p>发送第一条内容，<br>在另一台设备上接着用。</p></div>
