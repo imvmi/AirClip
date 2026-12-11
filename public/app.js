@@ -65,7 +65,7 @@ $('#login-form').addEventListener('submit', async event => {
 $('#toggle-password').addEventListener('click', () => {
   const shown = $('#password').type === 'password';
   $('#password').type = shown ? 'text' : 'password';
-  $('#toggle-password').textContent = shown ? '隐藏' : '显示';
+  $('#toggle-password').setAttribute('aria-pressed', String(shown));
   $('#toggle-password').setAttribute('aria-label', shown ? '隐藏密码' : '显示密码');
 });
 $('#logout').addEventListener('click', async () => {

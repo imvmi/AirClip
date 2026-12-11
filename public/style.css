@@ -338,3 +338,27 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 }
 
 .login-box h1 + .muted { margin-top: 8px; font-size: 13px; }
+
+/* Sign-in screen: no card, just the mark, the name and one field with an inline submit. */
+.login-screen { padding-bottom: 12vh; }
+.login-panel { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 340px; }
+.login-mark { width: 56px; height: 58px; border-radius: 17px 17px 17px 5px; font-size: 32px; box-shadow: 0 10px 30px var(--accent-ring); }
+.login-title { margin: 18px 0 32px; font-size: 22px; font-weight: 600; letter-spacing: 4px; text-indent: 4px; }
+.login-form { width: 100%; }
+.login-field { display: flex; align-items: center; gap: 2px; height: 56px; padding: 0 6px 0 20px; border: 1px solid var(--line-strong); border-radius: 28px; background: var(--paper); box-shadow: 0 1px 2px var(--shadow); transition: border-color .15s, box-shadow .15s; }
+.login-field:focus-within { border-color: var(--ink); box-shadow: 0 0 0 4px var(--tint-ring); }
+.login-field input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; outline: none; font-size: 16px; letter-spacing: .5px; }
+.login-field input::placeholder { color: var(--faint); letter-spacing: 0; }
+.field-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--faint); }
+.field-icon:hover { color: var(--ink); }
+.field-icon .eye-closed, .field-icon[aria-pressed=true] .eye-open { display: none; }
+.field-icon[aria-pressed=true] .eye-closed { display: block; }
+.login-screen .login-go { display: grid; place-items: center; justify-content: center; width: 44px; height: 44px; min-height: 0; flex: none; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); transition: background .15s, transform .15s; }
+.login-screen .login-go:hover { background: var(--accent); color: var(--on-accent); }
+.login-screen .login-go:active { transform: scale(.94); }
+.login-screen .login-go .icon { width: 18px; height: 18px; }
+.login-form .form-error, .login-form .form-error:empty { display: block; min-height: 21px; margin-top: 14px; text-align: center; }
+.login-screen .login-footer { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; }
+.login-screen { position: relative; }
+.login-screen .install-entry { color: var(--faint); font-size: 13px; }
+
