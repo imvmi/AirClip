@@ -362,3 +362,26 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 .login-screen { position: relative; }
 .login-screen .install-entry { color: var(--faint); font-size: 13px; }
 
+
+/* Public share page and the share marker on cards. */
+.shared-main { width: 100%; max-width: 640px; margin: auto; padding: max(40px, env(safe-area-inset-top)) 20px max(40px, env(safe-area-inset-bottom)); }
+.shared-brand { margin-bottom: 24px; font-size: 18px; }
+.shared-brand .brand-mark { width: 30px; height: 32px; font-size: 18px; border-radius: 9px 9px 9px 3px; }
+.shared-card { padding: 20px 22px; }
+.shared-card .clip-text { max-height: 60vh; overflow: auto; }
+.shared-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+.shared-bottom > span { min-width: 0; overflow-wrap: anywhere; }
+.shared-bottom .button { flex: none; min-width: 88px; }
+.shared-card .file-body + .shared-bottom { justify-content: flex-end; margin-top: 8px; }
+.shared-image { display: block; }
+.shared-image img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 10px; }
+.shared-gone { padding: 64px 0; text-align: center; color: var(--muted); }
+.card-action.shared { color: var(--accent); }
+.share-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 11px; white-space: nowrap; }
+.share-tag:hover { background: var(--accent-ring); }
+.share-link-input { width: 100%; min-height: 44px; margin: 14px 0 20px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--fill); font-size: 13px; }
+button.expiry { min-height: 24px; padding: 0 4px; margin: 0 -4px; border: 0; border-radius: 6px; background: none; color: inherit; font-size: inherit; }
+button.expiry:hover { background: var(--hover); color: var(--ink); }
+.expiry-dialog h2 { margin-bottom: 18px; }
+.expiry-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.expiry-options .button { padding: 10px 8px; }

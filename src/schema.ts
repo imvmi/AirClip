@@ -2,9 +2,11 @@
 // 语句直接取自 migrations/，并写入 Wrangler 的 d1_migrations 记录表，
 // 因此之后仍可用 `wrangler d1 migrations apply` 继续执行新迁移，二者互不重复。
 import m0001 from '../migrations/0001_initial.sql';
+import m0002 from '../migrations/0002_share.sql';
 
 export const MIGRATIONS: [string, string][] = [
   ['0001_initial.sql', m0001],
+  ['0002_share.sql', m0002],
 ];
 
 let ready: Promise<void> | undefined;
