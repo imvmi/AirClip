@@ -2,7 +2,7 @@
 // authenticated screen never enter Cache Storage. Bump the version when changing it.
 const CACHE_PREFIX = 'shijian-offline-';
 importScripts('/share-store.js', '/share-target.js');
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const OFFLINE_URL = '/offline';
 const PUBLIC_FILES = [OFFLINE_URL, '/style.css', '/offline.js', '/favicon.svg', '/share', '/share.js', '/client.js', '/share-store.js'];
 
