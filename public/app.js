@@ -89,6 +89,7 @@ function icon(name) {
     copy: ['M8 8h12v12H8Z', 'M16 8V4H4v12h4'],
     download: ['M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'],
     trash: ['M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7'],
+    link: ['M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4L12 5.6', 'M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4l1.3-1.3'],
     open: ['M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5']
   };
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -163,7 +164,7 @@ function fitExpand(node) {
   pre.classList.toggle('clamped', !button.hidden);
 }
 function card(item) {
-  const node = element('article', 'clip-card'); node.dataset.id = item.id; node.dataset.kind = item.kind;
+  const node = element('article', 'clip-card'); node.dataset.id = item.id; node.dataset.kind = item.kind; node.dataset.shared = String(Boolean(item.shared));
   if (item.kind === 'text') {
     const pre = element('pre', 'clip-text'); linkify(pre, item.text); node.append(pre);
     if (item.text.length <= 200) {
@@ -200,7 +201,13 @@ function card(item) {
   time.dateTime = new Date(item.created_at * 1000).toISOString(); time.title = new Date(item.created_at * 1000).toLocaleString('zh-CN');
   meta.append(typeIcon, element('span', 'sr-only', KIND_LABEL[item.kind]), time,
     element('span', 'meta-sep', '·'), element('span', 'device-tag', item.device || '我的设备'),
-    element('span', 'meta-sep', '·'), element('span', 'expiry', expiry(item.expires_at)));
+    element('span', 'meta-sep', '·'));
+  const expiryButton = element('button', 'expiry', expiry(item.expires_at)); expiryButton.type = 'button'; expiryButton.title = '修改保留时间';
+  expiryButton.addEventListener('click', () => { expiryTarget = item.id; $('#expiry-dialog').showModal(); }); meta.append(expiryButton);
+  if (item.shared) {
+    const tag = element('button', 'share-tag', '已分享'); tag.type = 'button'; tag.title = '查看或取消分享';
+    tag.addEventListener('click', () => openShareDialog(item)); meta.append(tag);
+  }
   const actions = element('div', 'card-actions');
   if (item.kind === 'text') {
     const url = singleUrl(item.text);
@@ -211,9 +218,62 @@ function card(item) {
     }
     actions.append(action('复制', '复制文字', event => copyText(item, event.currentTarget), '', 'copy'));
   } else actions.append(downloadLink(item));
+  actions.append(action('分享', item.shared ? '再次复制分享链接' : '复制分享链接', () => shareItem(item), item.shared ? 'shared' : '', 'link'));
   actions.append(action('', '删除这条内容', () => { deleteTarget = item.id; $('#delete-dialog').showModal(); }, 'delete', 'trash'));
   bottom.append(meta, actions); node.append(bottom); return node;
 }
+// Retention: picking 1 h / 24 h / 7 d restarts the countdown from now.
+let expiryTarget = null;
+for (const button of document.querySelectorAll('[data-ttl]')) button.addEventListener('click', async () => {
+  const item = visibleItems.find(current => current.id === expiryTarget);
+  if (!item) { $('#expiry-dialog').close(); return; }
+  button.disabled = true;
+  try {
+    const { expires_at } = await api(`/api/items/${item.id}`, { method: 'PATCH', body: JSON.stringify({ ttl: Number(button.dataset.ttl) }) });
+    item.expires_at = expires_at; $('#expiry-dialog').close(); updateTimes(); toast(`已改为${expiry(expires_at)}`);
+  } catch (error) { toast(error.message); }
+  finally { button.disabled = false; }
+});
+// Sharing: the link is generated on demand and the item is marked shared at the same time.
+let shareTarget = null;
+const shareLink = id => post(`/api/items/${id}/share`).then(data => data.url);
+function markShared(id, shared) {
+  const item = visibleItems.find(current => current.id === id);
+  if (item) { item.shared = shared ? 1 : 0; renderFeed(); }
+}
+async function shareItem(item) {
+  const link = shareLink(item.id); link.catch(() => {});
+  try {
+    // Safari only keeps the click's clipboard permission if the write starts now and resolves later.
+    if (globalThis.ClipboardItem && navigator.clipboard?.write)
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': link.then(url => new Blob([url], { type: 'text/plain' })) })]);
+    else await navigator.clipboard.writeText(await link);
+    markShared(item.id, true); toast('分享链接已复制');
+  } catch {
+    try { const url = await link; markShared(item.id, true); openShareDialog(item, url); }
+    catch (error) { toast(error.message); }
+  }
+}
+async function openShareDialog(item, url) {
+  shareTarget = item.id; $('#share-link').value = url || '';
+  $('#share-dialog').showModal();
+  if (!url) {
+    try { $('#share-link').value = await shareLink(item.id); }
+    catch (error) { $('#share-dialog').close(); toast(error.message); return; }
+  }
+  $('#share-link').select?.();
+}
+$('#copy-share-link').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#share-link').value); $('#share-dialog').close(); toast('分享链接已复制'); }
+  catch { $('#share-link').select?.(); toast('已选中链接，请手动复制'); }
+});
+$('#unshare').addEventListener('click', async () => {
+  if (!shareTarget) return;
+  $('#unshare').disabled = true;
+  try { await api(`/api/items/${shareTarget}/share`, { method: 'DELETE' }); markShared(shareTarget, false); $('#share-dialog').close(); toast('已取消分享，链接已失效'); }
+  catch (error) { toast(error.message); }
+  finally { $('#unshare').disabled = false; }
+});
 function renderFeed() {
   const feed = $('#feed'), existing = new Map([...feed.children].map(node => [node.dataset.id, node]));
   const anchor = window.scrollY > 0 ? [...feed.children].find(node => {
@@ -225,6 +285,9 @@ function renderFeed() {
   let position = feed.firstElementChild; const created = [];
   for (const item of visibleItems) {
     let node = existing.get(item.id);
+    if (node && node.dataset.shared !== String(Boolean(item.shared))) {
+      const fresh = card(item); if (position === node) position = fresh; node.replaceWith(fresh); node = fresh; created.push(node);
+    }
     if (!node) { node = card(item); created.push(node); }
     if (node !== position) feed.insertBefore(node, position);
     position = node.nextElementSibling;

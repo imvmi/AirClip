@@ -96,6 +96,8 @@
     <button class="button secondary logout-button" id="logout" type="button">退出登录</button>
   </dialog>
   <dialog id="preview-dialog"><div class="dialog-top"><h2 id="preview-title">图片预览</h2><button id="close-preview" class="icon-button" aria-label="关闭预览">✕</button></div><img id="preview-image" alt=""><a class="button secondary" id="preview-download" download>下载原图</a></dialog>
+  <dialog id="expiry-dialog" class="confirm-dialog expiry-dialog" aria-labelledby="expiry-title"><h2 id="expiry-title">从现在起保留</h2><div class="expiry-options"><button class="button secondary" type="button" data-ttl="3600">1 小时</button><button class="button secondary" type="button" data-ttl="86400">24 小时</button><button class="button secondary" type="button" data-ttl="604800">7 天</button></div></dialog>
+  <dialog id="share-dialog" class="confirm-dialog" aria-labelledby="share-title"><h2 id="share-title">分享链接</h2><input id="share-link" class="share-link-input" readonly aria-label="分享链接"><div class="dialog-actions"><button class="button secondary" id="unshare" type="button">取消分享</button><button class="button primary" id="copy-share-link" type="button">复制</button></div></dialog>
   <dialog id="delete-dialog" class="confirm-dialog"><h2>删除这条内容？</h2><p>所有设备都将无法再访问，删除后无法恢复。</p><div class="dialog-actions"><button class="button secondary" id="cancel-delete">取消</button><button class="button danger" id="confirm-delete">删除</button></div></dialog>
 </body>
 </html>

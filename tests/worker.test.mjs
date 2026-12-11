@@ -574,3 +574,45 @@ test('capacity reports active, reclaimable and in-flight reservations separately
   state = await (await request('/api/state', { cookie })).json();
   assert.equal(state.reclaimable_bytes, 10); assert.equal(state.uploading_bytes, 0);
 });
+test('share links are signed, revocable, follow expiry and only expose the shared item', async () => {
+  const cookie = await login();
+  const { id } = await (await request('/api/items', { method: 'POST', cookie, data: { text: '<b>给朋友</b>', ttl: 3600 } })).json();
+  const file = await upload(cookie, { name: 'a.txt' });
+  assert.equal((await request(`/api/items/${id}/share`, { method: 'POST' })).status, 401);
+  assert.equal((await request(`/api/items/${id}/share`, { method: 'POST', cookie, headers: { Origin: 'https://evil.test' } })).status, 403);
+  const shared = await request(`/api/items/${id}/share`, { method: 'POST', cookie });
+  assert.equal(shared.status, 200);
+  const { url } = await shared.json();
+  assert.match(url, /^https:\/\/clipboard\.test\/s\/[A-Za-z0-9_-]{38}$/);
+  assert.equal((await (await request(`/api/items/${id}/share`, { method: 'POST', cookie })).json()).url, url);
+  assert.equal((await (await request('/api/items', { cookie })).json()).items.find(item => item.id === id).shared, 1);
+  const path = new URL(url).pathname;
+  const page = await request(path);
+  assert.equal(page.status, 200); assert.equal(page.headers.get('X-Robots-Tag'), 'noindex');
+  const html = await page.text();
+  assert.match(html, /&#60;b&#62;给朋友&#60;\/b&#62;/); assert.doesNotMatch(html, /<b>给朋友/);
+  // A tampered signature, another item's id, or an unshared item never resolve.
+  const tampered = path.slice(0, -1) + (path.endsWith('A') ? 'B' : 'A');
+  assert.equal((await request(tampered)).status, 404);
+  const fileLink = (await (await request(`/api/items/${file.id}/share`, { method: 'POST', cookie })).json()).url;
+  const raw = await request(`${new URL(fileLink).pathname}/raw`);
+  assert.equal(raw.status, 200); assert.equal(await raw.text(), 'hello'); assert.match(raw.headers.get('Content-Disposition'), /attachment/);
+  assert.equal((await request(`/s/${new URL(fileLink).pathname.slice(3, 25)}${path.slice(25)}/raw`)).status, 404);
+  assert.equal((await request(`/api/items/${id}/share`, { method: 'DELETE', cookie })).status, 200);
+  assert.equal((await request(path)).status, 404);
+  await db.prepare('UPDATE items SET expires_at = 1 WHERE id = ?').bind(file.id).run();
+  assert.equal((await request(`${new URL(fileLink).pathname}/raw`)).status, 404);
+});
+test('retention can be reset from now; files never outlive 7 days after upload', async () => {
+  const cookie = await login();
+  const { id } = await (await request('/api/items', { method: 'POST', cookie, data: { text: 'x', ttl: 3600 } })).json();
+  const file = await upload(cookie);
+  assert.equal((await request(`/api/items/${id}`, { method: 'PATCH', data: { ttl: 604800 } })).status, 401);
+  assert.equal((await request(`/api/items/${id}`, { method: 'PATCH', cookie, data: { ttl: 5 } })).status, 400);
+  const changed = await (await request(`/api/items/${id}`, { method: 'PATCH', cookie, data: { ttl: 604800 } })).json();
+  assert.equal(changed.expires_at, workerTime + 604800);
+  await db.prepare('UPDATE items SET created_at = created_at - 518400 WHERE id = ?').bind(file.id).run();
+  const capped = await (await request(`/api/items/${file.id}`, { method: 'PATCH', cookie, data: { ttl: 604800 } })).json();
+  assert.equal(capped.expires_at, workerTime + 86400);
+  assert.equal((await db.prepare('SELECT expires_at FROM items WHERE id = ?').bind(file.id).first()).expires_at, capped.expires_at);
+});

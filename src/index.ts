@@ -9,7 +9,7 @@ interface Item {
   id: string; kind: string; text: string | null; name: string | null;
   mime: string | null; size: number; object_key: string | null;
   thumbnail_data: string | null; thumbnail_size: number;
-  status: string; created_at: number; expires_at: number; updated_at: number; device: string;
+  status: string; created_at: number; expires_at: number; updated_at: number; device: string; shared: number;
 }
 const FILE_LIMIT = 20 * 1024 * 1024;
 const SPACE_LIMIT = 1024 * 1024 * 1024;
@@ -43,6 +43,30 @@ async function sessionProof(token: string, password: string) {
   // in D1. Changing the PASSWORD secret also invalidates existing sessions.
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(token)));
+}
+// Share links are stateless: /s/<item id><HMAC(item id, PASSWORD)>, both base64url.
+// Changing the PASSWORD secret invalidates every link; unsharing an item revokes its link.
+const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function shareSignature(id: string, password: string) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return base64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(`share:${id}`))).slice(0, 12));
+}
+async function shareToken(id: string, password: string) {
+  const bytes = Uint8Array.from(id.replace(/-/g, '').match(/../g)!, byte => parseInt(byte, 16));
+  return base64url(bytes) + await shareSignature(id, password);
+}
+async function sharedItem(env: Env, token: string): Promise<Item> {
+  const gone = new HttpError(404, '链接已失效');
+  let id: string;
+  try {
+    const hexId = [...atob(token.slice(0, 22).replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+    id = hexId.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+  } catch { throw gone; }
+  if (!/^[a-f0-9-]{36}$/.test(id) || !equal(token.slice(22), await shareSignature(id, env.PASSWORD))) throw gone;
+  const item = await env.DB.prepare("SELECT * FROM items WHERE id = ? AND shared = 1 AND status = 'ready' AND expires_at > ?")
+    .bind(id, now()).first<Item>();
+  if (!item) throw gone;
+  return item;
 }
 function cookie(request: Request, value: string, maxAge: number) {
   const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
@@ -317,6 +341,73 @@ async function shortcutReceive(request: Request, env: Env): Promise<Response> {
   await env.DB.prepare('UPDATE shortcut_tokens SET last_used_at = ? WHERE id = ?').bind(now(), credential.id).run();
   return json({ ok: true, id: result.id, kind, message: '已发送到拾间' }, 201);
 }
+async function serveFile(env: Env, item: Item, isThumbnail: boolean, preview: boolean): Promise<Response> {
+  if (isThumbnail && !item.thumbnail_size) throw new HttpError(404, '暂无缩略图。');
+  const object = await env.FILES.get(isThumbnail ? `${item.object_key}/thumbnail` : item.object_key!);
+  if (!object) throw new HttpError(404, '文件不存在。');
+  const inline = isThumbnail || (preview && imageTypes.has(item.mime!));
+  const name = encodeURIComponent(item.name!).replace(/['()*]/g, c => `%${c.charCodeAt(0).toString(16)}`);
+  return new Response(object.body, { headers: {
+    'Content-Type': isThumbnail ? 'image/jpeg' : inline ? item.mime! : 'application/octet-stream',
+    'Content-Length': String(object.size),
+    'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="download"; filename*=UTF-8''${name}`,
+    'Content-Security-Policy': "default-src 'none'; sandbox"
+  } });
+}
+const escapeHTML = (value: string) => value.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function sizeLabel(bytes: number) {
+  const i = bytes ? Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), 3) : 0;
+  return `${(bytes / 1024 ** i).toFixed(i === 0 ? 0 : 1).replace(/\.0$/, '')} ${['B', 'KB', 'MB', 'GB'][i]}`;
+}
+function sharePage(item: Item | null, token = '', status = 200) {
+  const raw = `/s/${token}/raw`;
+  let body = '<p class="shared-gone">链接已失效</p>';
+  if (item) {
+    const left = item.expires_at - now();
+    const expiry = left < 3600 ? `${Math.max(1, Math.ceil(left / 60))} 分钟后过期` : left < 86400 ? `${Math.ceil(left / 3600)} 小时后过期` : `${Math.ceil(left / 86400)} 天后过期`;
+    const name = escapeHTML(item.name || ''), size = sizeLabel(item.size);
+    const download = `<a class="button primary" href="${raw}" download="${name}">下载</a>`;
+    body = item.kind === 'text'
+      ? `<pre class="clip-text expanded" id="shared-text">${escapeHTML(item.text || '')}</pre>
+        <div class="shared-bottom"><span>${expiry}</span><button class="button primary" id="copy-shared" type="button">复制</button></div>`
+      : item.kind === 'image'
+      ? `<a class="shared-image" href="${raw}?preview=1"><img src="${raw}?preview=1" alt="${name}"></a>
+        <div class="shared-bottom"><span>${name} · ${size} · ${expiry}</span>${download}</div>`
+      : `<div class="file-body"><span class="file-symbol">${escapeHTML(item.name!.includes('.') ? item.name!.split('.').at(-1)!.slice(0, 5).toUpperCase() : 'FILE')}</span><div class="file-details"><strong>${name}</strong><small>${size} · ${expiry}</small></div></div>
+        <div class="shared-bottom">${download}</div>`;
+    body = `<article class="clip-card shared-card">${body}</article>`;
+  }
+  return new Response(`<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>${item?.name ? `${escapeHTML(item.name)} · ` : ''}拾间</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/shared.js" defer></script>
+</head>
+<body class="shared-page">
+  <main class="shared-main">
+    <div class="brand shared-brand"><span class="brand-mark">拾</span><span>拾间</span></div>
+    ${body}
+  </main>
+</body>
+</html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
+async function shareRoute(request: Request, env: Env, token: string, raw: boolean, ctx: ExecutionContext): Promise<Response> {
+  if (!['GET', 'HEAD'].includes(request.method)) throw new HttpError(405, '不支持的请求。');
+  configured(env);
+  if (!raw) cleanupInBackground(env, ctx);
+  let item: Item;
+  try { item = await sharedItem(env, token); }
+  catch (error) { if (!raw && error instanceof HttpError) return sharePage(null, '', 404); throw error; }
+  if (!raw) return sharePage(item, token);
+  if (!item.object_key) throw new HttpError(404, '链接已失效');
+  return serveFile(env, item, false, new URL(request.url).searchParams.get('preview') === '1');
+}
 async function api(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -388,7 +479,7 @@ async function api(request: Request, env: Env, ctx: ExecutionContext): Promise<R
   }
   if (path === '/api/items' && method === 'POST') return createText(env, await readJSON(request));
   if (path === '/api/uploads' && method === 'POST') return reserveFile(env, await readJSON(request, 140000));
-  const match = /^\/api\/items\/([a-f0-9-]{36})(\/(?:content|thumbnail))?$/.exec(path);
+  const match = /^\/api\/items\/([a-f0-9-]{36})(\/(?:content|thumbnail|share))?$/.exec(path);
   if (match) {
     const [, id, content] = match;
     // Also reclaim expired files when their old download/preview URL is opened.
@@ -405,21 +496,23 @@ async function api(request: Request, env: Env, ctx: ExecutionContext): Promise<R
       return json({ ok: true });
     }
     if (method === 'PUT' && content === '/content' && item.object_key) return storeFile(request, env, item);
-    if (method === 'GET' && !content) return json({ ...publicItem(item), status: item.status });
-    if (method === 'GET' && content && item.object_key && item.status === 'ready') {
-      const isThumbnail = content === '/thumbnail';
-      if (isThumbnail && !item.thumbnail_size) throw new HttpError(404, '暂无缩略图。');
-      const object = await env.FILES.get(isThumbnail ? `${item.object_key}/thumbnail` : item.object_key);
-      if (!object) throw new HttpError(404, '文件不存在。');
-      const inline = isThumbnail || (url.searchParams.get('preview') === '1' && imageTypes.has(item.mime!));
-      const name = encodeURIComponent(item.name!).replace(/['()*]/g, c => `%${c.charCodeAt(0).toString(16)}`);
-      return new Response(object.body, { headers: {
-        'Content-Type': isThumbnail ? 'image/jpeg' : inline ? item.mime! : 'application/octet-stream',
-        'Content-Length': String(object.size),
-        'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="download"; filename*=UTF-8''${name}`,
-        'Content-Security-Policy': "default-src 'none'; sandbox"
-      } });
+    if (method === 'PATCH' && !content) {
+      // Reset the retention from now. Files stay within 7 days of upload so the R2 lifecycle backstop never removes live bytes.
+      const seconds = ttl((await readJSON(request, 4096)).ttl);
+      if (item.status !== 'ready') throw new HttpError(409, '内容尚未上传完成。');
+      const expires = Math.min(now() + seconds, item.object_key ? item.created_at + 604800 : Infinity);
+      await env.DB.prepare('UPDATE items SET expires_at = ? WHERE id = ?').bind(expires, id).run();
+      return json({ expires_at: expires });
     }
+    if (content === '/share' && (method === 'POST' || method === 'DELETE')) {
+      const shared = method === 'POST' ? 1 : 0;
+      if (item.status !== 'ready') throw new HttpError(409, '内容尚未上传完成。');
+      if (item.shared !== shared) await env.DB.prepare('UPDATE items SET shared = ? WHERE id = ?').bind(shared, id).run();
+      return json(shared ? { url: `${url.origin}/s/${await shareToken(id, env.PASSWORD)}` } : { ok: true });
+    }
+    if (method === 'GET' && !content) return json({ ...publicItem(item), status: item.status });
+    if (method === 'GET' && content && item.object_key && item.status === 'ready')
+      return serveFile(env, item, content === '/thumbnail', url.searchParams.get('preview') === '1');
   }
   throw new HttpError(404, '接口不存在。');
 }
@@ -447,7 +540,9 @@ export default {
       // five-second state polling do not trigger database maintenance.
       const isPage = request.method === 'GET' && ['/', '/index.html', '/share', '/share/', '/share.html', '/iphone', '/iphone/', '/iphone.html'].includes(pathname);
       // A fresh deployment creates its tables on the first page or API request.
-      if (isAPI || isPage) await ensureSchema(env.DB);
+      const share = /^\/s\/([A-Za-z0-9_-]{38})(\/raw)?$/.exec(pathname);
+      if (isAPI || isPage || share) await ensureSchema(env.DB);
+      if (share) return secure(await shareRoute(request, env, share[1], Boolean(share[2]), ctx), false);
       if (isPage) cleanupInBackground(env, ctx);
       const response = secure(isAPI ? await api(request, env, ctx) : await env.ASSETS.fetch(request), isAPI);
       if (pathname === '/sw.js' || pathname === '/manifest.webmanifest') response.headers.set('Cache-Control', 'no-cache');
