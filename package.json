@@ -13,7 +13,7 @@
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:remote": "wrangler d1 migrations apply DB --remote",
     "password": "node scripts/password.mjs",
-    "check": "tsc --noEmit && node --check public/client.js && node --check public/app.js && node --check public/pwa.js && node --check public/sw.js && node --check public/offline.js && node --check public/share-store.js && node --check public/share-target.js && node --check public/share.js && node --check public/iphone.js && node --check public/shared.js",
+    "check": "tsc --noEmit && node --check public/client.js && node --check public/app.js && node --check public/pwa.js && node --check public/sw.js && node --check public/offline.js && node --check public/share-store.js && node --check public/share-target.js && node --check public/share.js && node --check public/iphone.js && node --check public/theme.js && node --check public/shared.js",
     "test": "node --test tests/*.test.mjs",
     "build": "wrangler deploy --dry-run --outdir dist",
     "deploy": "wrangler deploy"

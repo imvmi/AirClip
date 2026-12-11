@@ -387,6 +387,7 @@ function sharePage(item: Item | null, token = '', status = 200) {
   <title>${item?.name ? `${escapeHTML(item.name)} · ` : ''}拾间</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
   <script src="/shared.js" defer></script>
 </head>
 <body class="shared-page">
