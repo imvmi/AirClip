@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+.initial-password
+*.tsbuildinfo
+test-results/
+*.log
+.DS_Store
+.vscode/
+.idea/
+!.dev.vars.example
+
+# 本地真实部署配置（含自己的域名和资源 ID），不提交
+wrangler.production.jsonc

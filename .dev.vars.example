@@ -1,0 +1,2 @@
+# 本地开发用的空间密码（至少 12 位）；一键部署时 Cloudflare 会按此文件提示填写 Secret
+PASSWORD="change-me-to-a-long-random-password"

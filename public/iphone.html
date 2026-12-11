@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>iPhone 快捷指令 · 拾间</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/iphone.css">
+  <script src="/iphone.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner"><a class="brand" href="/"><span class="brand-mark">拾</span><span>拾间</span></a><a class="text-button" href="/">返回剪贴板 →</a></div></header>
+  <main class="iphone-guide">
+    <div class="page-intro"><span class="private-badge"><span class="dot"></span> iPhone / iPad</span><h1>从分享菜单，直接送到拾间。</h1><p class="muted">配置一次快捷指令，之后在相册、文件或网页中轻点分享即可。需要联网，无需安装 PWA。</p></div>
+    <section class="guide-card" aria-labelledby="token-heading">
+      <div class="guide-heading"><span class="step-number">1</span><h2 id="token-heading">生成专用上传令牌</h2></div>
+      <p class="muted">仅能发送新内容，不能读取或删除剪贴板。有效期 1 年，可随时在下方撤销。修改空间密码也会让旧令牌失效。</p>
+      <form id="iphone-login" hidden><label for="iphone-password">空间密码</label><div class="password-field"><input id="iphone-password" type="password" autocomplete="current-password" required maxlength="1024" placeholder="解锁后管理上传令牌"></div><button class="button primary" type="submit">解锁空间</button></form>
+      <div id="token-management" hidden>
+        <form id="token-create"><label for="token-name">设备名称</label><div class="token-create-row"><input id="token-name" maxlength="40" value="我的 iPhone" required><button class="button primary" type="submit">生成上传令牌</button></div></form>
+        <div id="new-token" class="new-token" hidden><label for="token-value">新令牌 · 仅本次可复制</label><div class="password-field"><input id="token-value" type="password" readonly autocomplete="off" spellcheck="false"><button class="text-button" id="token-reveal" type="button">显示</button></div><button id="copy-token" class="button secondary" type="button">复制令牌</button><p class="muted">将它填入自己的快捷指令。分享快捷指令给别人前，先移除令牌；无需填写空间主密码。</p></div>
+        <div id="token-list" class="token-list"></div>
+      </div>
+      <p id="iphone-error" class="form-error" role="alert"></p><p id="iphone-status" class="muted" role="status">正在检查登录状态…</p>
+    </section>
+    <section class="guide-card">
+      <div class="guide-heading"><span class="step-number">2</span><h2>建立“发送到拾间”快捷指令</h2></div>
+      <ol class="guide-steps">
+        <li>在 iPhone 的“快捷指令”App 中新建快捷指令，命名为 <strong>发送到拾间</strong>，在详细信息中开启<strong>在共享表单中显示</strong>。</li>
+        <li>接收类型选择<strong>文本、URL、图像、PDF 和文件</strong>。如果没有输入，选择停止；若系统没有这个选项，添加“如果快捷指令输入没有任何值 → 显示提醒 → 停止此快捷指令”。</li>
+        <li>添加“文本”操作，粘贴上方令牌，再用“设定变量”将其命名为<strong>拾间令牌</strong>。后面的上传请求都引用这个变量。</li>
+        <li>添加“从菜单中选取”，设置两个选项：<strong>文字 / 链接</strong>、<strong>图片 / 文件</strong>。每次分享选择一次类型，可避免把 TXT、PDF 或图片误转成文字。</li>
+      </ol>
+      <p class="guide-note">按下方动作手动搭建即可。操作名称可能随 iOS 版本略有不同。</p>
+    </section>
+    <section class="guide-card">
+      <div class="guide-heading"><span class="step-number">3</span><h2>配置两个上传分支</h2></div>
+      <p>两个分支都先添加<strong>重复每一项</strong>，输入指定为<strong>快捷指令输入</strong>。把上传动作放在循环里，多张照片或多个文件会逐个发送。</p>
+      <div class="endpoint-box"><label for="shortcut-endpoint">固定上传地址</label><input id="shortcut-endpoint" readonly value="/api/shortcuts/receive"><button id="copy-endpoint" class="text-button" type="button">复制地址</button></div>
+      <p class="guide-note">“获取 URL 内容”的 URL 必须使用上方固定地址，不要使用分享进来的网页链接。请求头只需 Authorization，不要手工设置 Content-Type。</p>
+      <details class="shortcut-branch" open><summary>文字 / 链接</summary><div>
+        <p>在循环内添加“文本”，内容只插入<strong>重复项目</strong>变量；再添加“获取 URL 内容”，按下表填写：</p>
+        <table><thead><tr><th>设置</th><th>填写内容</th></tr></thead><tbody>
+          <tr><td>URL</td><td>上方固定上传地址</td></tr><tr><td>方法</td><td>POST</td></tr><tr><td>请求头 Authorization</td><td><code>Bearer </code> + “拾间令牌”变量，中间保留一个空格</td></tr><tr><td>请求体</td><td>JSON</td></tr><tr><td>text（文本字段）</td><td>刚才“文本”操作的输出变量</td></tr><tr><td>ttl（数字字段）</td><td><code>86400</code></td></tr>
+        </tbody></table><p class="guide-note">网页保存为 URL 文字，不抓取网页正文。不要添加“获取网页内容”。纯文字最多 64 KB。</p>
+      </div></details>
+      <details class="shortcut-branch"><summary>图片 / 文件</summary><div>
+        <p>在循环内添加“获取 URL 内容”，直接使用<strong>重复项目</strong>作为文件变量：</p>
+        <table><thead><tr><th>设置</th><th>填写内容</th></tr></thead><tbody>
+          <tr><td>URL</td><td>上方固定上传地址</td></tr><tr><td>方法</td><td>POST</td></tr><tr><td>请求头 Authorization</td><td><code>Bearer </code> + “拾间令牌”变量，中间保留一个空格</td></tr><tr><td>请求体</td><td>表单（Form）</td></tr><tr><td>file（选择“文件”类型）</td><td>重复项目变量，不能选文本类型</td></tr><tr><td>ttl（文本字段）</td><td><code>86400</code></td></tr>
+        </tbody></table><p class="guide-note">每个文件最多 20 MB，保留文件名和原始字节；不要 Base64 编码。HEIC 可作为文件下载；如希望各设备直接预览照片，可在仅处理照片时，先用“转换图像”转为 JPEG，再把转换结果填入 file。PDF、ZIP 等文件直接发送。</p>
+      </div></details>
+      <p class="guide-note">86400 = 保留 24 小时；可改为 3600（1 小时）或 604800（7 天）。设备名称自动使用令牌名称。</p>
+    </section>
+    <section class="guide-card">
+      <div class="guide-heading"><span class="step-number">4</span><h2>检查结果，完成分享</h2></div>
+      <ol class="guide-steps">
+        <li>在<strong>每个上传动作后、循环结束前</strong>，把返回结果设为变量“上传结果”，用“获取词典值”读取 <code>ok</code>。</li>
+        <li>如果 <code>ok</code> 不为“真”，从“上传结果”读取 <code>error</code>，显示提醒并<strong>停止此快捷指令</strong>。没有 error 时显示“未获得成功响应，请先检查拾间后再试”。</li>
+        <li>在两个分支和菜单全部结束之后，添加“显示通知”：<strong>已发送到拾间</strong>。只有全部成功时才显示。</li>
+        <li>保存快捷指令。选中文字、照片或文件 → 分享 → <strong>发送到拾间</strong> → 选择对应类型。首次运行时允许访问 <strong id="endpoint-host">本站域名</strong>。</li>
+      </ol>
+      <p class="guide-note">需要联网，系统网络错误会中止执行。多项分享中途失败时，已成功的项目仍保留；先检查拾间，再只重试剩余项目。不要自动重试整个批次。</p>
+      <p class="guide-note">首次请分别用一段文字、一张照片和一个小文件验证。当前已验证服务器协议，尚未在真实 iPhone 上运行这份配置。</p>
+    </section>
+    <p class="guide-sources">Apple 官方说明：<a href="https://support.apple.com/zh-cn/guide/shortcuts/apd58d46713f/ios" target="_blank" rel="noreferrer">请求 API</a> · <a href="https://support.apple.com/zh-cn/guide/shortcuts/apd7644168e1/ios" target="_blank" rel="noreferrer">分享输入类型</a></p>
+  </main>
+</body>
+</html>

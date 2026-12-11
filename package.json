@@ -1,0 +1,37 @@
+{
+  "name": "clip",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "wrangler dev --ip 127.0.0.1 --port 8790",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "password": "node scripts/password.mjs",
+    "check": "tsc --noEmit && node --check public/client.js && node --check public/app.js && node --check public/pwa.js && node --check public/sw.js && node --check public/offline.js && node --check public/share-store.js && node --check public/share-target.js && node --check public/share.js && node --check public/iphone.js",
+    "test": "node --test tests/*.test.mjs",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261016.1",
+    "esbuild": "^0.25.0",
+    "fake-indexeddb": "^6.2.6",
+    "linkedom": "^0.18.14",
+    "miniflare": "^5.20261012.1-beta",
+    "typescript": "^5.9.0",
+    "wrangler": "4.151.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "PASSWORD": {
+        "description": "空间密码，至少 12 位。部署后可在 Worker 的“设置 → 变量和机密”中修改，修改后旧会话全部失效。"
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="拾间">
+  <meta name="description" content="在自己的设备之间，轻松传递文字、图片和文件。">
+  <title>拾间 · 私人剪贴板</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/client.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/pwa.js" defer></script>
+</head>
+<body>
+  <div class="boot" id="boot"><span class="brand-mark">拾</span><p>正在打开你的空间…</p></div>
+  <section id="login-view" class="login-view" hidden>
+    <a class="brand login-brand" href="/"><span class="brand-mark">拾</span><span>拾间</span></a>
+    <div class="login-box">
+      <span class="private-badge"><span class="dot"></span> 私人剪贴板</span>
+      <h1>在这里，接着用。</h1>
+      <p class="muted">文字、图片、小文件，在你的设备间传递。</p>
+      <form id="login-form">
+        <label for="password">空间密码</label>
+        <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="输入空间密码" required maxlength="1024"><button id="toggle-password" class="text-button" type="button" aria-label="显示密码">显示</button></div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="button primary login-submit" type="submit">进入空间 <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="login-note">在自己的设备上，登录状态保留 30 天。</p>
+    </div>
+    <div class="login-footer"><span>从电脑到手机，打开即用。</span><button class="text-button install-entry" type="button" data-install hidden>添加到桌面 ↗</button></div>
+  </section>
+
+  <div id="app-view" hidden>
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">拾</span><span>拾间</span><span class="brand-caption">私人剪贴板</span></a>
+      <div class="header-right"><div class="sync-label" id="sync-status" role="status"><span class="dot"></span><span>正在连接</span></div><button class="text-button" id="logout">退出</button></div>
+    </div></header>
+    <main class="workspace">
+      <div class="page-intro"><h1>随手放下，随处拾起。</h1><p class="muted">一个空间，连接你的所有设备。</p></div>
+      <div class="workspace-grid">
+        <aside class="compose-column">
+          <section class="composer" id="drop-zone" aria-label="发送内容">
+            <div class="section-heading"><h2>发送内容</h2><a class="mobile-jump" href="#feed-heading">查看内容 ↓</a></div>
+            <form id="send-form">
+              <label class="sr-only" for="text-input">要发送的文字</label><textarea id="text-input" placeholder="写点什么，或粘贴文字、截图…" maxlength="65536"></textarea>
+              <div class="compose-meta"><span id="text-count">文字与链接 · 64 KB</span><kbd>⌘ / Ctrl + Enter</kbd></div>
+              <label class="upload-zone" for="file-input">
+                <svg class="icon upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 12 4-4 4 4M12 8v10M5 16H4a3 3 0 0 1-.5-5.96A6 6 0 0 1 15 6a4 4 0 0 1 5 7.8"/></svg>
+                <span class="upload-copy"><strong>添加图片或文件</strong><span><span class="desktop-only">也可拖入此处 · </span>单个不超过 20 MB</span></span>
+                <input id="file-input" type="file" multiple class="sr-only">
+              </label>
+              <div class="pending-files" id="pending-files" aria-live="polite"></div>
+              <div class="compose-toolbar"><div class="send-options"><label class="sr-only" for="ttl">保留时间</label><select id="ttl"><option value="3600">保留 1 小时</option><option value="86400" selected>保留 24 小时</option><option value="604800">保留 7 天</option></select></div><button class="button primary send-button" id="send-button" type="submit"><span>发送</span><span aria-hidden="true">↑</span></button></div>
+              <div class="upload-progress" id="upload-progress" hidden><progress id="progress-bar" max="100" value="0"></progress><span id="progress-label"></span></div>
+              <p class="form-error" id="send-error" role="alert"></p>
+            </form>
+          </section>
+          <details class="space-info"><summary><span>空间与设备</span><span class="settings-chevron" aria-hidden="true">⌄</span></summary><div class="settings-content"><div class="info-row"><h3>文件容量</h3><span id="storage-label">0 B / 1 GB</span></div><progress id="storage-bar" max="1073741824" value="0" aria-label="文件容量使用情况"></progress><p id="storage-detail">过期内容自动清理。</p><div class="device-setting"><label for="device-name">这台设备</label><input id="device-name" maxlength="40" placeholder="给设备起个名字" aria-label="这台设备的名字"></div><div class="share-help"><a href="/share">待发送分享 →</a><a href="/iphone">iPhone 快捷指令 →</a><p>Android 安装后可从系统分享；iPhone / iPad 可使用快捷指令。</p></div></div></details>
+        </aside>
+        <section class="feed-column" aria-labelledby="feed-heading">
+          <div class="feed-header"><div class="feed-title"><h2 id="feed-heading" tabindex="-1">最近内容</h2><span class="count-badge" id="item-count">0</span></div><button id="refresh" class="refresh-button" type="button" aria-label="刷新内容"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3l1 3M4 12l1 3a8 8 0 0 0 13 3"/></svg><span>刷新</span></button></div>
+          <div class="filter-tabs" role="group" aria-label="按内容类型筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="text" aria-pressed="false">文字</button><button data-filter="image" aria-pressed="false">图片</button><button data-filter="file" aria-pressed="false">文件</button></div>
+          <div id="feed-error" class="feed-error" role="alert" hidden></div>
+          <div class="empty-state" id="empty-state" hidden><div class="empty-art" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 2h6v5H9zM8 12h8M8 16h5"/></svg></div><h3>还没有内容</h3><p>发送第一条内容，<br>在另一台设备上接着用。</p></div>
+          <div class="feed" id="feed" aria-live="polite" aria-busy="false"></div>
+          <button id="load-more" class="button secondary load-more" hidden>加载更早的内容</button>
+          <div class="feed-footer">自动同步 · 空闲时降低频率 · 到期失效，访问时清理</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
+    <div class="dialog-top"><h2 id="install-title">把拾间放到桌面</h2><button id="close-install" class="icon-button" type="button" aria-label="关闭安装提示">✕</button></div>
+    <div class="install-heading"><img src="/icons/icon-192.png" width="56" height="56" alt=""><div><strong>拾间 · 私人剪贴板</strong><p>轻点图标，在独立窗口中打开。</p></div></div>
+    <p id="install-hint" class="install-hint"></p>
+    <button id="install-now" class="button primary" type="button" hidden>安装拾间</button>
+    <p id="install-status" class="form-error" role="status"></p>
+    <p class="install-note">安装后按需登录同一个空间。读取和发送内容需要联网。</p>
+  </dialog>
+  <dialog id="preview-dialog"><div class="dialog-top"><h2 id="preview-title">图片预览</h2><button id="close-preview" class="icon-button" aria-label="关闭预览">✕</button></div><img id="preview-image" alt=""><a class="button secondary" id="preview-download" download>下载原图</a></dialog>
+  <dialog id="delete-dialog" class="confirm-dialog"><h2>删除这条内容？</h2><p>所有设备都将无法再访问，删除后无法恢复。</p><div class="dialog-actions"><button class="button secondary" id="cancel-delete">取消</button><button class="button danger" id="confirm-delete">删除</button></div></dialog>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>分享到拾间</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/client.js" defer></script>
+  <script src="/share-store.js" defer></script>
+  <script src="/share.js" defer></script>
+</head>
+<body>
+  <main class="login-view share-view">
+    <a class="brand login-brand" href="/"><span class="brand-mark">拾</span><span>拾间</span></a>
+    <section class="login-box share-box" aria-labelledby="share-title">
+      <span class="private-badge"><span class="dot"></span> 来自系统分享</span>
+      <h1 id="share-title">放进你的空间。</h1>
+      <p id="share-status" class="muted" role="status">正在接收分享内容…</p>
+      <div id="share-content" hidden><pre id="share-text" class="share-text" hidden></pre><ul id="share-files" class="share-files"></ul></div>
+      <div id="share-inbox"></div>
+      <form id="share-form" hidden>
+        <div id="share-login" hidden><label for="share-password">空间密码</label><div class="password-field"><input id="share-password" type="password" autocomplete="current-password" maxlength="1024" placeholder="输入密码，解锁并发送"></div></div>
+        <div class="share-options"><label for="share-ttl">保留时间</label><select id="share-ttl"><option value="3600">1 小时</option><option value="86400" selected>24 小时</option><option value="604800">7 天</option></select></div>
+        <button id="share-send" class="button primary login-submit" type="submit">发送到剪贴板 <span aria-hidden="true">↑</span></button>
+        <button id="share-cancel" class="text-button" type="button">取消分享</button>
+      </form>
+      <p id="share-error" class="form-error" role="alert"></p>
+      <a id="share-home" class="button secondary login-submit" href="/" hidden>打开剪贴板 →</a>
+      <p id="share-note" class="login-note">待发送内容仅暂存于这台设备，1 小时内有效。发送或取消后移除。</p>
+      <noscript><p class="form-error">请开启 JavaScript 后重新分享。</p></noscript>
+    </section>
+  </main>
+</body>
+</html>
