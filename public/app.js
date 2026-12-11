@@ -369,6 +369,10 @@ $('#refresh').addEventListener('click', async () => {
 });
 $('#load-more').addEventListener('click', () => loadFeed(true).catch(error => toast(error.message)));
 $('#open-settings').addEventListener('click', () => $('#settings-dialog').showModal());
+for (const radio of document.querySelectorAll('input[name="theme"]')) {
+  radio.checked = radio.value === (globalThis.AirClipTheme?.get() || 'system');
+  radio.addEventListener('change', () => { if (radio.checked) globalThis.AirClipTheme?.set(radio.value); });
+}
 $('#close-settings').addEventListener('click', () => $('#settings-dialog').close());
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', event => {
   if (event.target !== dialog) return;

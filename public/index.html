@@ -15,6 +15,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
   <script src="/client.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/pwa.js" defer></script>
@@ -53,7 +54,7 @@
                 <input id="file-input" type="file" multiple class="sr-only">
               </label>
               <div class="pending-files" id="pending-files" aria-live="polite"></div>
-              <div class="compose-toolbar"><fieldset class="ttl-options" id="ttl"><legend class="sr-only">保留时间</legend><label><input type="radio" name="ttl" value="3600"><span>1 小时</span></label><label><input type="radio" name="ttl" value="86400" checked><span>24 小时</span></label><label><input type="radio" name="ttl" value="604800"><span>7 天</span></label></fieldset><button class="button primary send-button" id="send-button" type="submit" title="发送（⌘ / Ctrl + Enter）"><span>发送</span><span aria-hidden="true">↑</span></button></div>
+              <div class="compose-toolbar"><fieldset class="segmented ttl-options" id="ttl"><legend class="sr-only">保留时间</legend><label><input type="radio" name="ttl" value="3600"><span>1 小时</span></label><label><input type="radio" name="ttl" value="86400" checked><span>24 小时</span></label><label><input type="radio" name="ttl" value="604800"><span>7 天</span></label></fieldset><button class="button primary send-button" id="send-button" type="submit" title="发送（⌘ / Ctrl + Enter）"><span>发送</span><span aria-hidden="true">↑</span></button></div>
               <div class="upload-progress" id="upload-progress" hidden><progress id="progress-bar" max="100" value="0"></progress><span id="progress-label"></span></div>
               <p class="form-error" id="send-error" role="alert"></p>
             </form>
@@ -84,6 +85,10 @@
       <div class="info-row"><h3>存储空间</h3><span id="storage-label">0 B / 1 GB</span></div>
       <progress id="storage-bar" max="1073741824" value="0" aria-label="存储空间使用情况"></progress>
       <p class="settings-hint">到期内容会自动清理</p>
+    </section>
+    <section class="settings-group">
+      <h3 id="theme-title">外观</h3>
+      <fieldset class="segmented theme-options" aria-labelledby="theme-title"><label><input type="radio" name="theme" value="system" checked><span>跟随系统</span></label><label><input type="radio" name="theme" value="light"><span>日间</span></label><label><input type="radio" name="theme" value="dark"><span>夜间</span></label></fieldset>
     </section>
     <section class="settings-group">
       <label for="device-name"><h3>设备名称</h3></label>
