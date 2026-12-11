@@ -3,6 +3,7 @@
   "name": "airclip",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
+  "workers_dev": false,
   "preview_urls": false,
   "keep_vars": true,
   "assets": {

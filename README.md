@@ -47,15 +47,16 @@ D1、R2 免费额度与 Workers 免费套餐独立，R2 是否启用以及支付
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/imvmi/AirClip)
 
-点击按钮后按页面提示登录 Cloudflare、确认资源名称，并在 `PASSWORD` 一栏填写空间密码（至少 12 位）即可。Cloudflare 会把仓库复制到你的 GitHub 账号并自动构建部署。
+点击按钮后按页面提示登录 Cloudflare、确认资源名称，并在 `PASSWORD` 一栏填写空间密码（至少 12 位）即可。Cloudflare 会把仓库复制到你的 GitHub 账号并自动构建部署。部署完成后需再绑定自定义域名才能访问，见下文[自定义域名](#自定义域名)。
 
 ### 可视化快速部署
 
 1. Fork 本仓库到自己的 GitHub 账号。
 2. 进入 [Cloudflare Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)，选择导入 Git 仓库（Continue with GitHub），选中你 Fork 的仓库。
 3. 项目名称填 `airclip`（需与 `wrangler.jsonc` 中的 `name` 一致）；构建命令留空，部署命令填 `npm run deploy`。
-4. 部署完成后，到该 Worker 的“设置 → 变量和机密”添加类型为 **Secret（密钥）** 的 `PASSWORD`，值为你的空间密码，保存后打开生成的 Workers 域名登录。配置中启用了 `keep_vars`，之后自动重新部署不会覆盖控制台里添加的变量。
-5. 之后向 Fork 的仓库推送代码，Cloudflare 会自动重新构建部署。
+4. 部署完成后，到该 Worker 的“设置 → 变量和机密”添加类型为 **Secret（密钥）** 的 `PASSWORD`，值为你的空间密码。配置中启用了 `keep_vars`，之后自动重新部署不会覆盖控制台里添加的变量。
+5. 在“设置 → 域和路由”添加自定义域名（见下文[自定义域名](#自定义域名)），然后用该域名登录。
+6. 之后向 Fork 的仓库推送代码，Cloudflare 会自动重新构建部署。
 
 ### 命令行部署
 
@@ -65,7 +66,7 @@ npm run password   # 交互输入密码，通过 stdin 写入 PASSWORD secret，
 npm run deploy
 ```
 
-首次 `npm run deploy` 时 Wrangler 会自动创建并绑定 D1 和 R2。
+首次 `npm run deploy` 时 Wrangler 会自动创建并绑定 D1 和 R2。部署后还需绑定自定义域名才能访问，见下文[自定义域名](#自定义域名)。
 
 建议为 R2 桶添加 8 天生命周期规则作为兜底，长期无人访问时也能回收文件本体（长于应用最长 7 天有效期，不影响正常访问）：
 
@@ -77,18 +78,22 @@ npx wrangler r2 bucket lifecycle add airclip airclip-orphan-cleanup clips/ --exp
 
 ### 自定义域名
 
-Workers 默认域名在部分网络环境不可直连。可在 Worker 的“设置 → 域和路由”中添加自定义域名；命令行方式则为 `wrangler.jsonc` 加入下列字段（将 `clip.example.com` 换成自己的域名）后部署，前提是该主机名未被其他服务使用且所属 Zone 可管理：
+本项目默认关闭 Workers 默认域名（`*.workers.dev`）和预览地址（`wrangler.jsonc` 中 `"workers_dev": false`、`"preview_urls": false`），部署后只能通过自定义域名访问，减少暴露面。因此部署完成后必须绑定一个自定义域名，前提是域名已托管在该 Cloudflare 账户、且该主机名未被其他服务使用。任选其一：
 
-```json
-"routes": [{ "pattern": "clip.example.com", "custom_domain": true }],
-"workers_dev": false
-```
+- 控制台：在 Worker 的“设置 → 域和路由”中添加自定义域名。之后重新部署不会移除它。
+- 命令行：在 `wrangler.jsonc` 中加入下列字段（将 `clip.example.com` 换成自己的域名）后执行 `npm run deploy`：
+
+  ```json
+  "routes": [{ "pattern": "clip.example.com", "custom_domain": true }]
+  ```
+
+如确实需要临时启用 `workers.dev` 地址，可把 `workers_dev` 改为 `true` 后重新部署；改回 `false` 再部署即会关闭。
 
 ### 密码
 
 密码以 Worker Secret 保存，仅供服务端读取比较，不存入 D1、前端或日志。修改 `PASSWORD` 后，所有旧会话和快捷指令令牌都会失效。忘记密码时，通过有权限的 Cloudflare 账户重新设置 Secret，不设公开找回入口。
 
-部署后在 iPhone Safari 打开域名，通过分享菜单添加到主屏幕即可像应用一样使用；Chrome / Edge 可直接安装。
+部署后在 iPhone Safari 打开自定义域名，通过分享菜单添加到主屏幕即可像应用一样使用；Chrome / Edge 可直接安装。
 
 ## iPhone / iPad 快捷指令
 
